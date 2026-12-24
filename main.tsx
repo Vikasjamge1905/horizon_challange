@@ -12,7 +12,21 @@ import {
   Bar,
   Cell,
 } from "recharts";
-import { Sunrise, Sparkles, ArrowRight, ShieldCheck } from "lucide-react";
+import {
+  Sunrise,
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  LayoutDashboard,
+  ReceiptText,
+  Landmark,
+  Share2,
+  MessageCircle,
+  TrendingUp,
+  Wallet,
+  Clock3,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Button } from "./button";
 import "./style.css";
 
@@ -100,13 +114,16 @@ function Plot({ points, bars = false }: { points: Point[]; bars?: boolean }) {
     </ResponsiveContainer>
   );
 }
-function Metrics({ items }: { items: [string, number][] }) {
+function Metrics({ items }: { items: [string, number, LucideIcon?][] }) {
   return (
-    <div className="flex flex-wrap gap-3">
-      {items.map(([name, v]) => (
-        <div key={name} className="flex-1 min-w-36 rounded-xl bg-[#eaf3f0] p-4">
+    <div className="metric-grid">
+      {items.map(([name, v, Icon = Wallet]) => (
+        <div key={name} className="metric-card">
+          <div className="metric-icon">
+            <Icon size={19} aria-hidden="true" />
+          </div>
           <p>{name}</p>
-          <strong className="text-2xl tracking-tight">{L(v)}</strong>
+          <strong>{L(v)}</strong>
         </div>
       ))}
     </div>
@@ -224,22 +241,39 @@ function App() {
     .sort((a, b) => Number(b.sales) - Number(a.sales))
     .slice(0, 3);
   const tabs = [
-    "Overview",
-    "Collections",
-    "Loan review",
-    owner ? "Sharing" : "Decision",
-    "Ask Horizon",
+    { label: "Overview", Icon: LayoutDashboard },
+    { label: "Collections", Icon: ReceiptText },
+    { label: "Loan review", Icon: Landmark },
+    { label: owner ? "Sharing" : "Decision", Icon: owner ? Share2 : ShieldCheck },
+    { label: "Ask Horizon", Icon: MessageCircle },
   ];
   const keys = Object.keys(labels) as Key[];
   return (
     <>
-      <header className="bg-white border-b">
-        <div className="max-w-6xl m-auto flex justify-between items-center px-4 py-4">
-          <b className="flex gap-2 text-xl tracking-tight">
-            <Sunrise color="#00836f" size={29} />
-            Horizon
-          </b>
-          <div className="bg-slate-100 rounded-xl p-1">
+      <header className="app-header">
+        <div className="header-inner">
+          <a
+            className="brand"
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              go("Overview");
+            }}
+          >
+            <span className="brand-mark">
+              <Sunrise size={21} aria-hidden="true" />
+            </span>
+            <span>
+              <b>Horizon</b>
+              <small>BUSINESS FINANCE</small>
+            </span>
+          </a>
+          <div
+            className="role-control"
+            role="group"
+            aria-label="Switch dashboard role"
+          >
+            <span className="role-label">Viewing as</span>
             {["owner", "lender"].map((x) => (
               <Button
                 key={x}
@@ -247,6 +281,7 @@ function App() {
                 className="capitalize"
                 size="sm"
                 variant={role === x ? "default" : "ghost"}
+                aria-pressed={role === x}
                 onClick={() => {
                   if (x !== role) {
                     D(undefined);
@@ -264,80 +299,90 @@ function App() {
           </div>
         </div>
       </header>
-      <main className="max-w-6xl mx-auto px-4 py-7 space-y-5">
-        <small className="uppercase tracking-widest font-bold">
-          {owner ? "Mr. Kulkarni • Owner" : "Ms. Iyer • Credit review"} / Demo
-        </small>
-        <h1 className="text-3xl font-semibold tracking-tight !mt-1">
-          Shree Ganesh Polymers
-        </h1>
-        <p className="!mt-1">
-          Chakan, Pune · Dec 2025 – Nov 2026 · Tally export
-        </p>
-        <nav className="flex gap-1 overflow-x-auto border-b">
-          {tabs.map((x) => (
+      <main className="dashboard-shell">
+        <div className="page-intro">
+          <div>
+            <div className="eyebrow">
+              {owner ? "OWNER WORKSPACE" : "LENDER WORKSPACE"}
+              <span className="demo-badge">
+                <span /> DEMO DATA
+              </span>
+            </div>
+            <h1>Shree Ganesh Polymers</h1>
+            <p>
+              Chakan, Pune <span>·</span> Dec 2025 – Nov 2026 <span>·</span>{" "}
+              Tally export
+            </p>
+          </div>
+          <div className="profile-chip">
+            <span className="avatar">{owner ? "MK" : "MI"}</span>
+            <span>
+              <b>{owner ? "Mr. Kulkarni" : "Ms. Iyer"}</b>
+              <small>{owner ? "Business owner" : "Credit reviewer"}</small>
+            </span>
+          </div>
+        </div>
+        <nav className="section-nav" aria-label="Dashboard sections">
+          {tabs.map(({ label, Icon }) => (
             <button
-              key={x}
-              className={
-                "whitespace-nowrap px-3 py-3 font-medium " +
-                (x === page
-                  ? "text-teal-800 border-b-2 border-teal-700"
-                  : "text-slate-500")
-              }
+              key={label}
+              type="button"
+              className={"nav-item " + (label === page ? "active" : "")}
+              aria-current={label === page ? "page" : undefined}
               onClick={() => {
-                go(x);
+                go(label);
                 M("");
               }}
             >
-              {x}
+              <Icon size={17} aria-hidden="true" />
+              {label}
             </button>
           ))}
         </nav>
-        {msg && <div role="status">{msg}</div>}
+        {msg && <div className="status-message" role="status">{msg}</div>}
         {d && (
           <>
             {d.decision && (
-              <section className="bg-amber-50 break-words">
+              <section className="decision-banner break-words">
                 <b>{d.decision.status}</b> · {d.decision.note}
               </section>
             )}
             {page === "Overview" && (
               <>
-                <section className="bg-[#103e40] text-white flex flex-wrap justify-between gap-5 items-center">
-                  <div>
-                    <div className="text-teal-200 text-sm">
-                      Moulding machine · Loan request
-                    </div>
-                    <div className="text-4xl font-semibold my-2">₹45 lakh</div>
-                    {owner
-                      ? "Choose which records the lender can review."
-                      : keys.filter((k) => d.permissions[k]).length +
-                        " of 4 categories shared"}
+                <section className="loan-banner">
+                  <div className="loan-copy">
+                    <span className="loan-kicker"><Landmark size={15} /> MACHINE FINANCE REQUEST</span>
+                    <div className="loan-amount">₹45 lakh</div>
+                    <p>{owner
+                      ? "Choose which business records the lender can review."
+                      : `${keys.filter((k) => d.permissions[k]).length} of 4 information categories shared`}</p>
                   </div>
-                  <Button
-                    className="bg-[#bcf5d9] text-[#103e40]"
-                    onClick={() => go(tabs[3])}
-                  >
-                    {owner ? "Manage sharing" : "Review decision"}
-                    <ArrowRight />
-                  </Button>
+                  <div className="loan-action">
+                    <span>Equipment purchase</span>
+                    <Button className="loan-button" onClick={() => go(tabs[3].label)}>
+                      {owner ? "Manage sharing" : "Review decision"} <ArrowRight />
+                    </Button>
+                  </div>
                 </section>
                 <Metrics
                   items={[
                     ...(s
-                      ? [["Sales before GST", s.total] as [string, number]]
+                      ? [["Sales before GST", s.total, TrendingUp] as [string, number, typeof Wallet]]
                       : []),
                     ...(c
-                      ? [["Unpaid bills", c.total] as [string, number]]
+                      ? [["Unpaid bills", c.total, ReceiptText] as [string, number, typeof Wallet]]
                       : []),
                     ...(l
-                      ? [["Loan balance", l.balance] as [string, number]]
+                      ? [["Loan balance", l.balance, Landmark] as [string, number, typeof Wallet]]
                       : []),
                   ]}
                 />
-                <div className="grid md:grid-cols-[2fr_1fr] gap-4">
-                  <section>
-                    <h2>Monthly sales · ₹ lakh</h2>
+                <div className="overview-grid">
+                  <section className="dashboard-card">
+                    <div className="card-heading">
+                      <div><span className="section-kicker">REVENUE</span><h2>Monthly sales</h2></div>
+                      <span className="chart-unit">₹ lakh</span>
+                    </div>
                     {s ? (
                       <>
                         <Plot points={s.trend} />
@@ -350,15 +395,22 @@ function App() {
                       "Sales have not been shared."
                     )}
                   </section>
-                  <section>
-                    <h2>{owner ? "Who to call first" : "Review priorities"}</h2>
+                  <section className="dashboard-card priority-card">
+                    <div className="card-heading">
+                      <div><span className="section-kicker">{owner ? "COLLECTIONS" : "CREDIT REVIEW"}</span><h2>{owner ? "Who to follow up" : "Review priorities"}</h2></div>
+                      <span className="priority-icon">
+                        <Clock3 size={18} />
+                      </span>
+                    </div>
                     {c ? (
                       customers.slice(0, 3).map((x) => (
-                        <div className="py-3 border-b" key={x.name}>
-                          <b>{x.name}</b>
-                          <p>
-                            {L(x.balance)} · oldest bill {x.days} days
-                          </p>
+                        <div className="priority-row" key={x.name}>
+                          <span className="priority-avatar">{x.name.slice(0, 1)}</span>
+                          <div className="priority-detail">
+                            <b>{x.name}</b>
+                            <p>Oldest bill · {x.days} days</p>
+                          </div>
+                          <strong>{L(x.balance)}</strong>
                         </div>
                       ))
                     ) : (
@@ -369,13 +421,27 @@ function App() {
                       className="mt-4"
                       onClick={() => go("Collections")}
                     >
-                      View collections →
+                      View all collections <ArrowRight size={16} />
                     </Button>
                   </section>
                 </div>
-                <Button onClick={() => go("Ask Horizon")}>
-                  <Sparkles /> Ask Horizon
-                </Button>
+                <button
+                  className="ask-prompt"
+                  type="button"
+                  onClick={() => go("Ask Horizon")}
+                >
+                  <span className="ask-icon">
+                    <Sparkles size={18} />
+                  </span>
+                  <span>
+                    <b>Need a quick answer?</b>
+                    <small>
+                      Ask Horizon about sales, collections or loan
+                      affordability.
+                    </small>
+                  </span>
+                  <ArrowRight className="ask-arrow" size={18} />
+                </button>
               </>
             )}
             {page === "Collections" &&
