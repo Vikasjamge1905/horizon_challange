@@ -25,6 +25,8 @@ import {
   TrendingUp,
   Wallet,
   Clock3,
+  Menu,
+  X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "./button";
@@ -195,8 +197,23 @@ function App() {
     [msg, M] = useState(""),
     [q, Q] = useState(""),
     [answer, B] = useState(""),
-    [busy, W] = useState(false);
+    [busy, W] = useState(false),
+    [menuOpen, setMenuOpen] = useState(false),
+    [assistantOpen, setAssistantOpen] = useState(false);
   const owner = role === "owner";
+  const quickQuestions = owner
+    ? [
+        "Who should I call about unpaid bills?",
+        "How are my sales trending?",
+        "Can I afford the new EMI?",
+        "What information am I sharing?",
+      ]
+    : [
+        "Which shared unpaid bills are oldest?",
+        "How dependent are sales on top buyers?",
+        "Can cash flow support the requested loan?",
+        "What records has the owner shared?",
+      ];
   async function refresh() {
     const report = await api(role);
     D(report);
@@ -207,6 +224,14 @@ function App() {
       M("Could not reach FastAPI. Start the server and reload."),
     );
   }, [role]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
   async function save(path: string, body: object) {
     W(true);
     try {
@@ -224,6 +249,7 @@ function App() {
     Q(question);
     W(true);
     B("Checking records…");
+    setAssistantOpen(true);
     try {
       const a = await api(role + "/chat", { question });
       B(a.answer + " · " + a.mode);
@@ -252,22 +278,33 @@ function App() {
     <>
       <header className="app-header">
         <div className="header-inner">
-          <a
-            className="brand"
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              go("Overview");
-            }}
-          >
-            <span className="brand-mark">
-              <Sunrise size={21} aria-hidden="true" />
-            </span>
-            <span>
-              <b>Horizon</b>
-              <small>BUSINESS FINANCE</small>
-            </span>
-          </a>
+          <div className="brand-group">
+            <button
+              className="menu-toggle"
+              type="button"
+              aria-label={menuOpen ? "Close dashboard menu" : "Open dashboard menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <Menu size={20} aria-hidden="true" />
+            </button>
+            <a
+              className="brand"
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                go("Overview");
+              }}
+            >
+              <span className="brand-mark">
+                <Sunrise size={21} aria-hidden="true" />
+              </span>
+              <span>
+                <b>Horizon</b>
+                <small>BUSINESS FINANCE</small>
+              </span>
+            </a>
+          </div>
           <div
             className="role-control"
             role="group"
@@ -290,6 +327,8 @@ function App() {
                     B("");
                     Q("");
                     M("");
+                    setMenuOpen(false);
+                    setAssistantOpen(false);
                   }
                 }}
               >
@@ -299,6 +338,57 @@ function App() {
           </div>
         </div>
       </header>
+      {menuOpen && (
+        <>
+          <button
+            className="sidebar-backdrop"
+            type="button"
+            aria-label="Close dashboard menu"
+            onClick={() => setMenuOpen(false)}
+          />
+          <aside
+            className="dashboard-sidebar"
+            id="dashboard-sidebar"
+            aria-label="Dashboard menu"
+          >
+            <div className="sidebar-heading">
+              <div>
+                <span className="section-kicker">NAVIGATION</span>
+                <b>Workspace</b>
+              </div>
+              <button
+                type="button"
+                className="sidebar-close"
+                aria-label="Close dashboard menu"
+                onClick={() => setMenuOpen(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <nav className="sidebar-nav" aria-label="Dashboard sections">
+              {tabs.map(({ label, Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={"nav-item " + (label === page ? "active" : "")}
+                  aria-current={label === page ? "page" : undefined}
+                  onClick={() => {
+                    go(label);
+                    M("");
+                    setMenuOpen(false);
+                  }}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <div className="sidebar-footer">
+              <span className="demo-badge"><span /> DEMO WORKSPACE</span>
+            </div>
+          </aside>
+        </>
+      )}
       <main className="dashboard-shell">
         <div className="page-intro">
           <div>
@@ -322,23 +412,6 @@ function App() {
             </span>
           </div>
         </div>
-        <nav className="section-nav" aria-label="Dashboard sections">
-          {tabs.map(({ label, Icon }) => (
-            <button
-              key={label}
-              type="button"
-              className={"nav-item " + (label === page ? "active" : "")}
-              aria-current={label === page ? "page" : undefined}
-              onClick={() => {
-                go(label);
-                M("");
-              }}
-            >
-              <Icon size={17} aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </nav>
         {msg && <div className="status-message" role="status">{msg}</div>}
         {d && (
           <>
@@ -425,23 +498,6 @@ function App() {
                     </Button>
                   </section>
                 </div>
-                <button
-                  className="ask-prompt"
-                  type="button"
-                  onClick={() => go("Ask Horizon")}
-                >
-                  <span className="ask-icon">
-                    <Sparkles size={18} />
-                  </span>
-                  <span>
-                    <b>Need a quick answer?</b>
-                    <small>
-                      Ask Horizon about sales, collections or loan
-                      affordability.
-                    </small>
-                  </span>
-                  <ArrowRight className="ask-arrow" size={18} />
-                </button>
               </>
             )}
             {page === "Collections" &&
@@ -589,20 +645,14 @@ function App() {
             )}
             {page === "Ask Horizon" && (
               <section>
-                <h2>Ask Horizon</h2>
+                <h2>Ask Horizon AI</h2>
                 <p>
-                  Choose a topic or type your question. When enabled, Gemini
-                  receives your question for classification. Figures come from
-                  the permitted records.
+                  Try a suggested {owner ? "owner" : "lender"} question or type
+                  your own. When enabled, Gemini classifies your question;
+                  figures come from the records available to this role.
                 </p>
                 <div className="flex flex-wrap gap-2 my-5">
-                  {[
-                    "Who should I call?",
-                    "Why did sales fall?",
-                    "Can we afford the loan?",
-                    "Top three buyers?",
-                    "What is shared?",
-                  ].map((x) => (
+                  {quickQuestions.map((x) => (
                     <Button
                       disabled={busy}
                       variant="outline"
@@ -643,6 +693,78 @@ function App() {
           </>
         )}
       </main>
+      {page === "Overview" && d && (
+        <div className="assistant-dock">
+          <section
+            className="assistant-panel"
+            id="assistant-quick-questions"
+            aria-label="Horizon AI quick questions"
+            hidden={!assistantOpen}
+          >
+            <div className="assistant-panel-heading">
+              <span className="assistant-icon">
+                <Sparkles size={17} />
+              </span>
+              <div>
+                <b>Ask Horizon AI</b>
+                <small>
+                  {owner ? "Business owner" : "Credit reviewer"} · suggested
+                  questions
+                </small>
+              </div>
+              <button
+                type="button"
+                className="sidebar-close"
+                aria-label="Close suggested questions"
+                onClick={() => setAssistantOpen(false)}
+              >
+                <X size={17} />
+              </button>
+            </div>
+            <div className="assistant-questions">
+              {quickQuestions.map((question) => (
+                <button
+                  key={question}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => ask(question)}
+                >
+                  {question}
+                  <ArrowRight size={14} />
+                </button>
+              ))}
+            </div>
+            {answer && (
+              <p className="assistant-answer" aria-live="polite">
+                {answer}
+              </p>
+            )}
+            <button
+              className="assistant-full-link"
+              type="button"
+              onClick={() => {
+                go("Ask Horizon");
+                setAssistantOpen(false);
+              }}
+            >
+              Ask a different question <ArrowRight size={14} />
+            </button>
+          </section>
+          <button
+            className="assistant-launcher"
+            type="button"
+            aria-expanded={assistantOpen}
+            aria-controls="assistant-quick-questions"
+            onClick={() => setAssistantOpen((open) => !open)}
+          >
+            <Sparkles size={18} aria-hidden="true" />
+            Ask Horizon AI
+            <span className="assistant-launcher-hint">
+              {owner ? "Owner" : "Lender"}
+            </span>
+          </button>
+        </div>
+      )}
     </>
   );
 }
