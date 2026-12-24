@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body {
+  background: #f3f6f5;
+  color: #163437;
+  font: 15px/1.55 system-ui;
+}
+section {
+  background: white;
+  border: 1px solid #dce6e3;
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 26px);
+  min-width: 0;
+}
+h2 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
+}
+p,
+small {
+  color: #506c6b;
+  font-size: 14px;
+}
+small {
+  font-size: 12px;
+}
+input,
+textarea,
+select {
+  border: 1px solid #cbdad7;
+  border-radius: 9px;
+  padding: 10px;
+  accent-color: #087967;
+  max-width: 100%;
+}
+input[type="range"] {
+  width: 100%;
+  padding: 0;
+  margin: 10px 0 20px;
+}
+summary {
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.94);
+}

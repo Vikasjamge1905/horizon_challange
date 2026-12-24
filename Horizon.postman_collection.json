@@ -1,0 +1,108 @@
+{
+  "info": {
+    "name": "Horizon",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "case",
+      "value": "23122026-1234-4567-8899-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET owner",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/{{case}}/owner",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PUT consent",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/{{case}}/consent",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"sales\": true, \"collections\": true, \"loan\": true, \"names\": false}"
+        }
+      }
+    },
+    {
+      "name": "GET lender",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/{{case}}/lender",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST lender/chat",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/{{case}}/lender/chat",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\": \"Top three buyers?\"}"
+        }
+      }
+    },
+    {
+      "name": "PUT decision",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/{{case}}/decision",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"Request information\", \"note\": \"Please provide bank statements.\"}"
+        }
+      }
+    },
+    {
+      "name": "GET owner",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/{{case}}/owner",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    }
+  ]
+}
