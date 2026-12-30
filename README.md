@@ -20,7 +20,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173 and use the same browser for both roles. Start in Collections, check Loan review, then enable sales, balances and debt in Sharing. Leave names off and save. Switch to Lender, ask about top buyers and request bank statements in Decision. Switch back to see the note. Saving consent resets the decision. Each browser stores a random demo case ID.
+Open https://horizonchallange.vercel.app/ and use the same browser for both roles. Start in Collections, check Loan review, then enable sales, balances and debt in Sharing. Leave names off and save. Switch to Lender, ask about top buyers and request bank statements in Decision. Switch back to see the note. Saving consent resets the decision. Each browser stores a random demo case ID.
 
 ## Chat
 
